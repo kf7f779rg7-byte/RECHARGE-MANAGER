@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Recharge Shop Ledger</title>
+<meta name="claude:search" content="An English daily ledger for a mobile recharge shop. Enter morning balances for Vodafone, Ooredoo, Paythem and cash in hand, record top-ups and cash in or out, and see the profit between days.">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#101828;--mute:#667085;--line:#e4e7ec;--acc:#4f46e5;--acc2:#7c3aed;--bad:#d92d20;--good:#079455}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#151b27;--ink:#eef2f8;--mute:#94a0b4;--line:#273044;--acc:#818cf8;--acc2:#a78bfa;--bad:#ff8a80;--good:#47cd89}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}h2{font-size:16px;margin:0 0 4px}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px #0000001a}
+.hero{background:linear-gradient(135deg,#4338ca,#7e22ce);color:#fff;border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 10px 24px #4f46e540}
+.hero .big{font-size:44px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero .neg{color:#fecaca}.hero small{display:block;opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{--c:var(--acc);background:var(--card);border-radius:18px;padding:14px;min-width:0;box-shadow:0 1px 3px #0000001a}
+.tile i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;font-style:normal;font-weight:800;margin-bottom:8px}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.tile b{font-size:22px;font-variant-numeric:tabular-nums}
+.v{--c:#e11d48}.o{--c:#ea580c}.p{--c:#0284c7}.c{--c:#059669}
+.chart{display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:12px}
+.chart div{flex:1;text-align:center;font-size:11px;color:var(--mute);min-width:0}
+.chart u{display:block;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--acc2),var(--acc));margin:3px 0;text-decoration:none}
+.chart u.neg{background:var(--bad)}
+.mute{color:var(--mute);font-size:13px}
+.field{display:block;font-size:13px;color:var(--mute);min-width:0;margin-top:12px}
+.field span{border-left:4px solid var(--c,var(--acc));padding-left:7px}
+input,select{width:100%;font:inherit;font-size:18px;padding:13px;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7e22ce);color:#fff;width:100%;margin-top:14px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.btn:disabled{opacity:.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:11px 0}
+.row>div{min-width:0}
+.row button{font:inherit;font-size:13px;background:none;border:0;color:var(--bad);padding:8px;cursor:pointer}
+#msg{position:fixed;left:16px;right:16px;margin:auto;max-width:480px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:3;background:var(--ink);color:var(--card);border-radius:14px;padding:12px 16px;text-align:center}
+#msg:empty{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;max-width:130px;font:inherit;font-size:12px;background:none;border:0;border-radius:12px;color:var(--mute);padding:6px;cursor:pointer}
+nav button b{display:block;font-size:21px}
+nav button[aria-current=page]{color:var(--acc);background:var(--bg);font-weight:700}
+@media (min-width:900px){
+main{max-width:none;margin:0 0 0 210px;padding:24px 28px}
+main>*{max-width:1100px}
+nav{top:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 12px;border-top:0;border-right:1px solid var(--line)}
+nav button{flex:none;max-width:none;display:flex;align-items:center;gap:12px;font-size:15px;padding:12px}
+#msg{left:210px;bottom:24px}
+[data-tab=home] .grid{grid-template-columns:repeat(4,1fr)}
+[data-tab=home]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+[data-tab=home]>.grid{grid-column:1/-1;grid-row:1}
+[data-tab=home]>.hero,[data-tab=home]>.card{grid-row:2}
+[data-tab=home]>p{grid-column:1/-1}
+[data-tab=home] .chart{height:150px}
+#fm:not([hidden]),[data-tab=morning] form{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;max-width:760px}
+#fm>h2,#fm>.mute,#fm>.btn{grid-column:1/-1}
+[data-tab=add]:not([hidden]),[data-tab=history]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}
+</style>
+</head>
+<body>
+<script>
+(()=>{let cb=null;
+const call=m=>window.webkit.messageHandlers.app.postMessage(m);
+const emit=async()=>{const o=JSON.parse(await call({cmd:'list'}));cb&&cb({docs:Object.entries(o).map(([id,d])=>({id,data:()=>d}))})};
+const db={collection:()=>({onSnapshot:(f,err)=>{cb=f;emit().catch(err)}}),
+doc:p=>{const id=p.split('/')[1];return{set:async d=>{await call({cmd:'set',id,data:JSON.stringify(d)});await emit()},delete:async()=>{await call({cmd:'delete',id});await emit()}}}};
+const downloads={save:({filename,data})=>call({cmd:'share',filename,data})};
+window.claude={use:async n=>n==='downloads'?downloads:db};})();
+</script>
+<style>main{padding-top:calc(16px + env(safe-area-inset-top))}</style>
+<main>
+<header><div><h1>Recharge Shop</h1><div class="mute" id="today"></div></div></header>
+<div id="msg" role="status">Loading…</div>
+
+<div data-tab="home">
+<div class="hero"><small>Latest profit (QR)</small><div class="big" id="profit">—</div><small id="period">Save two morning entries to see your profit.</small><small id="month"></small></div>
+<div class="grid"><div class="tile v"><i>V</i><span>Vodafone</span><b id="bv">—</b></div><div class="tile o"><i>O</i><span>Ooredoo</span><b id="bo">—</b></div><div class="tile p"><i>P</i><span>Paythem</span><b id="bp">—</b></div><div class="tile c"><i>QR</i><span>Cash in hand</span><b id="bc">—</b></div></div>
+<div class="card"><h2>Last 7 profits</h2><div class="chart" id="chart"></div></div>
+<p class="mute">Balances include top-ups and cash changes since the last morning entry. Sales show up at the next one.</p>
+</div>
+
+<div data-tab="morning" hidden>
+<form id="fm" class="card"><h2>🌅 Morning entry</h2><div class="mute">Type what you actually have now. Saving again today corrects it.</div>
+<label class="field v"><span>Vodafone</span><input name="v" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0"></label><label class="field o"><span>Ooredoo</span><input name="o" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0"></label><label class="field p"><span>Paythem</span><input name="p" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0"></label><label class="field c"><span>Cash in hand</span><input name="c" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0"></label>
+<button class="btn" disabled>Save morning entry</button></form>
+</div>
+
+<div data-tab="add" hidden>
+<form id="fa" class="card"><h2>➕ Buy balance</h2><div class="mute">Only for balance you buy, not sales to customers.</div>
+<label class="field"><span>Operator</span><select name="op"><option value="v">Vodafone</option><option value="o">Ooredoo</option><option value="p">Paythem</option></select></label>
+<label class="field "><span>Balance received</span><input name="amt" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0.01"></label>
+<label class="field"><span>Amount you paid</span><input name="paid" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Same as balance"></label>
+<label class="field"><span>Paid from</span><select name="from"><option value="cash">Shop cash</option><option value="out">Outside / bank</option></select></label>
+<button class="btn" disabled>Add balance</button></form>
+<form id="fc" class="card"><h2>💵 Cash</h2>
+<label class="field c"><span>Amount</span><input name="amt" type="number" step="0.01" inputmode="decimal" placeholder="0" required min="0.01"></label>
+<label class="field"><span>Note</span><input name="note" maxlength="60" placeholder="Optional"></label>
+<div class="grid" style="margin:0"><button class="btn" value="in" disabled>Add cash</button><button class="btn alt" value="out" disabled>Withdraw</button></div></form>
+</div>
+
+<div data-tab="history" hidden>
+<div class="card"><h2>📒 History</h2><div id="log" class="mute">Nothing yet.</div></div>
+<div class="card"><h2>☁️ Backup</h2><div class="mute" id="drive"></div>
+<button class="btn" id="bk" disabled>Download backup file</button>
+<label class="field"><span>Restore from a backup file</span><input id="rs" type="file" accept=".json,application/json" disabled></label>
+<p class="mute">Upload the downloaded file to Google Drive to keep it there. Restore adds the file's entries and overwrites matching ones.</p></div>
+</div>
+</main>
+<nav>
+<button data-go="home" aria-current="page"><b>🏠</b>Home</button>
+<button data-go="morning"><b>🌅</b>Morning</button>
+<button data-go="add"><b>➕</b>Add</button>
+<button data-go="history"><b>📒</b>History</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const names={v:'Vodafone',o:'Ooredoo',p:'Paythem'};
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>r2(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=t=>day(t).split('-').reverse().join('/');
+let hide;
+const say=t=>{clearTimeout(hide);$('msg').textContent=t;if(t&&t!=='Restoring…')hide=setTimeout(()=>$('msg').textContent='',4000)};
+const go=t=>{document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
+  document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+let db=null,list=[],ready=false,armed=null;
+
+function render(){
+  let bal=null,prev=null,ext=0,last=null,monthSum=0;
+  const profits={};
+  for(const e of list){
+    if(e.type==='morning'){
+      const total=e.v+e.o+e.p+e.c;
+      if(prev){const p=r2(total-prev.total-ext);profits[e.id]=p;last={p,from:prev.ts,to:e.ts};
+        if(day(e.ts).slice(0,7)===day(Date.now()).slice(0,7))monthSum+=p;}
+      prev={total,ts:e.ts};ext=0;bal={v:e.v,o:e.o,p:e.p,c:e.c};
+    }else if(bal){
+      if(e.type==='add'){bal[e.op]+=e.amt;if(e.from==='cash')bal.c-=e.paid;else ext+=e.paid;}
+      else if(e.type==='cash_in'){bal.c+=e.amt;ext+=e.amt;}
+      else{bal.c-=e.amt;ext-=e.amt;}
+    }
+  }
+  for(const k of ['v','o','p','c'])$('b'+k).textContent=bal?fmt(bal[k]):'—';
+  $('profit').textContent=last?fmt(last.p):'—';
+  $('profit').classList.toggle('neg',!!last&&last.p<0);
+  if(last)$('period').textContent='From '+nice(last.from)+' morning to '+nice(last.to)+' morning';
+  else $('period').textContent='Save two morning entries to see your profit.';
+  $('month').textContent=last?'This month: QR '+fmt(monthSum):'';
+  const ch=$('chart'),recent=list.filter(e=>e.id in profits).slice(-7),max=Math.max(1,...recent.map(e=>Math.abs(profits[e.id])));
+  ch.textContent=recent.length?'':'No profit yet.';
+  for(const e of recent){const p=profits[e.id],col=document.createElement('div'),val=document.createElement('div'),bar=document.createElement('u'),d=document.createElement('div');
+    val.textContent=fmt(p);d.textContent=nice(e.ts).slice(0,5);bar.style.height=Math.max(3,Math.abs(p)/max*85)+'px';if(p<0)bar.className='neg';
+    col.append(val,bar,d);ch.append(col);}
+  const box=$('log');
+  box.textContent=list.length?'':'Nothing yet.';
+  for(const e of list.slice().reverse().slice(0,100)){
+    const row=document.createElement('div');row.className='row';
+    const info=document.createElement('div');
+    const a=document.createElement('div'),b=document.createElement('div');b.className='mute';
+    if(e.type==='morning'){a.textContent=nice(e.ts)+' · Morning entry'+(e.id in profits?' · Profit '+fmt(profits[e.id]):'');
+      b.textContent='V '+fmt(e.v)+' · O '+fmt(e.o)+' · P '+fmt(e.p)+' · Cash '+fmt(e.c);}
+    else if(e.type==='add'){a.textContent=nice(e.ts)+' · '+names[e.op]+' +'+fmt(e.amt);
+      b.textContent='Paid '+fmt(e.paid)+(e.from==='cash'?' (shop cash)':' (outside)');}
+    else{a.textContent=nice(e.ts)+' · '+(e.type==='cash_in'?'Cash added +':'Withdrawn −')+fmt(e.amt);b.textContent=e.note||'';}
+    const del=document.createElement('button');
+    del.textContent=armed===e.id?'Sure?':'Delete';
+    del.onclick=async()=>{
+      if(armed!==e.id){armed=e.id;render();return;}
+      armed=null;
+      try{await db.doc('entries/'+e.id).delete();say('Deleted');}catch(x){say('Could not delete. Try again.');}
+    };
+    info.append(a,b);row.append(info,del);box.append(row);
+  }
+}
+
+async function save(form,id,data){
+  const btns=form.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+  try{await db.doc('entries/'+id).set(data);form.reset();say('✓ Saved');}
+  catch(x){say('Could not save. Please try again.');}
+  btns.forEach(b=>b.disabled=false);
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hasMorning=()=>list.some(e=>e.type==='morning');
+
+$('fm').onsubmit=ev=>{ev.preventDefault();if(!ready)return;
+  const f=ev.target,now=Date.now(),id='m-'+day(now),old=list.find(e=>e.id===id);
+  save(f,id,{type:'morning',ts:old?old.ts:now,v:+f.v.value,o:+f.o.value,p:+f.p.value,c:+f.c.value});};
+$('fa').onsubmit=ev=>{ev.preventDefault();if(!ready)return;
+  if(!hasMorning())return say('Save a morning entry first.');
+  const f=ev.target,amt=+f.amt.value;
+  save(f,newId(),{type:'add',ts:Date.now(),op:f.op.value,amt,paid:f.paid.value===''?amt:+f.paid.value,from:f.from.value});};
+$('fc').onsubmit=ev=>{ev.preventDefault();if(!ready)return;
+  if(!hasMorning())return say('Save a morning entry first.');
+  const f=ev.target;
+  save(f,newId(),{type:ev.submitter&&ev.submitter.value==='out'?'cash_out':'cash_in',ts:Date.now(),amt:+f.amt.value,note:f.note.value.trim()});};
+
+const num=x=>typeof x==='number'&&isFinite(x);
+const valid=e=>e&&/^[\w-]{1,40}$/.test(e.id)&&num(e.ts)&&(
+  e.type==='morning'?[e.v,e.o,e.p,e.c].every(num):
+  e.type==='add'?['v','o','p'].includes(e.op)&&num(e.amt)&&num(e.paid)&&['cash','out'].includes(e.from):
+  (e.type==='cash_in'||e.type==='cash_out')&&num(e.amt));
+let downloads=null;
+$('bk').onclick=async()=>{
+  const filename='recharge-backup-'+day(Date.now())+'.json',data=JSON.stringify({app:'recharge-ledger',entries:list});
+  try{
+    if(downloads)await downloads.save({filename,data});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();}
+    say('Backup file ready: '+filename);
+  }catch(x){say('Backup was not saved.');}
+};
+$('rs').onchange=async ev=>{
+  const file=ev.target.files[0];if(!file||!ready)return;
+  try{
+    const j=JSON.parse(await file.text());
+    if(j.app!=='recharge-ledger'||!Array.isArray(j.entries)||!j.entries.every(valid))throw new Error();
+    say('Restoring…');
+    for(const {id,...d} of j.entries)await db.doc('entries/'+id).set(d);
+    say('✓ Restored '+j.entries.length+' entries');
+  }catch(x){say('Restore failed. Check that this is a backup file from this app.');}
+  ev.target.value='';
+};
+
+(async()=>{
+  try{db=window.claude?await window.claude.use('db'):null;}catch(x){db=null;}
+  try{downloads=window.claude.localFiles?null:await window.claude.use('downloads');}catch(x){}
+  if(!db)return say('App storage is not available. Reopen the app.');
+  const timer=setTimeout(()=>say('Not loading. Check the connection.'),10000);
+  db.collection('entries').onSnapshot(s=>{
+    clearTimeout(timer);
+    list=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.ts-b.ts);
+    if(!ready){ready=true;say('');$('bk').disabled=$('rs').disabled=false;document.querySelectorAll('form button').forEach(b=>b.disabled=false);}
+    render();
+  },()=>{clearTimeout(timer);say('Could not load data. Reopen the page.');});
+})();
+</script>
+</body>
+</html>
